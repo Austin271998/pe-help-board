@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="filters">
+  <a href="/?filter=All" class="{{ 'active' if filter_type=='All' else '' }}">All</a>
+  <a href="/?filter=Need Help" class="{{ 'active' if filter_type=='Need Help' else '' }}">🙏 Need Help</a>
+  <a href="/?filter=Can Help" class="{{ 'active' if filter_type=='Can Help' else '' }}">💪 Can Help</a>
+</div>
+
+<h2>Post a Request</h2>
+<form method="POST" action="/post" class="post-form">
+  <label>Type</label>
+  <select name="type" required>
+    <option value="Need Help">🙏 I Need Help</option>
+    <option value="Can Help">💪 I Can Help</option>
+  </select>
+  <label>Title</label>
+  <input name="title" placeholder="e.g. Need food parcel in Motherwell" required>
+  <label>Category</label>
+  <select name="category">
+    <option>Food</option><option>Clothing</option><option>Jobs</option>
+    <option>Tutoring</option><option>Transport</option><option>Other</option>
+  </select>
+  <label>Location in PE</label>
+  <input name="location" placeholder="e.g. Motherwell, New Brighton, Central" required>
+  <label>Description</label>
+  <textarea name="description" placeholder="Explain what you need or what you can offer..." required></textarea>
+  <label>WhatsApp / Contact</label>
+  <input name="contact" placeholder="e.g. 084 353 6412" required>
+  <button type="submit">Post to Board</button>
+</form>
+
+<h2>Latest Posts ({{ posts|length }})</h2>
+{% for p in posts %}
+<div class="card {{ 'resolved' if p.resolved else '' }}">
+  <span class="badge {{ 'need' if p.type=='Need Help' else 'help' }}">{{ p.type }}</span>
+  <h3>{{ p.title }}</h3>
+  <p><strong>{{ p.category }}</strong> • {{ p.location }}</p>
+  <p>{{ p.description }}</p>
+  <p>Contact: <strong>{{ p.contact }}</strong></p>
+  <form method="POST" action="/resolve/{{ p.id }}"><button>{{ 'Mark as Not Resolved' if p.resolved else '✅ Mark as Helped' }}</button></form>
+</div>
+{% else %}
+<p>No posts yet. Be the first to post!</p>
+{% endfor %}
+{% endblock %}
